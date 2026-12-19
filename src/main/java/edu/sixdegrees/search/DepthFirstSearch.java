@@ -1,14 +1,68 @@
 package edu.sixdegrees.search;
 
+import edu.sixdegrees.collections.CustomHashTable;
+import edu.sixdegrees.collections.CustomStack;
+import edu.sixdegrees.collections.IntObjectTable;
 import edu.sixdegrees.graph.ActorGraph;
+import edu.sixdegrees.model.ActorPair;
 import edu.sixdegrees.model.ChainResult;
+import java.util.ArrayList;
+import java.util.List;
 
-/** LIFO depth-first traversal used for comparison; its returned chain is not guaranteed shortest.
- * Responsible: Tuna. */
 public final class DepthFirstSearch implements PathFinder {
-    /** Creates the DFS strategy.
- * Responsible: Tuna. */ public DepthFirstSearch(){}
-    /** Searches until target discovery, recording predecessor links for reconstruction. Neighbor iteration order must be deterministic.
- * @see PathFinder#findPath
- * Responsible: Tuna. */ public ChainResult findPath(ActorGraph graph,int sourceActorId,int targetActorId){throw new UnsupportedOperationException("TODO: implement DFS with CustomStack");}
+
+	@Override
+	public ChainResult findPath(ActorGraph graph, int sourceActorId, int targetActorId) {
+		SearchSupport.validateInputs(graph, sourceActorId, targetActorId);
+		long startNanos = System.nanoTime();
+		
+		if (sourceActorId == targetActorId) {
+			List<Integer> singleActor = new ArrayList<>();
+			singleActor.add(sourceActorId);
+			List<String> emptyMovies = new ArrayList<>();
+			long elapsedNanos = System.nanoTime() - startNanos;
+			
+			return new ChainResult(singleActor, emptyMovies, 0, elapsedNanos);
+		}
+		
+		CustomStack<Integer> stack = new CustomStack<>(16);
+		IntObjectTable<SearchSupport.Step> visited = new CustomHashTable<>(16);
+		int expandedNodes = 0;
+		
+		visited.put(sourceActorId, new SearchSupport.Step(-1, null));
+		stack.add(sourceActorId);
+		
+		while (!stack.isEmpty()) {
+			int current = stack.remove();
+			expandedNodes++;
+			
+			if (current == targetActorId) {
+				List<Integer> actors = new ArrayList<>();
+				List<String> movies = new ArrayList<>();
+				SearchSupport.reconstructPath(visited, targetActorId, actors, movies);
+				long elapsedNanos = System.nanoTime() - startNanos;
+				
+				return new ChainResult(actors, movies, expandedNodes, elapsedNanos);
+			}
+			
+			List<ActorPair> neighbors = graph.neighbors(current);
+			for (int i = neighbors.size() - 1; i>= 0; i--) {
+				ActorPair edge = neighbors.get(i);
+				int nextId = SearchSupport.neighborId(edge, current);
+				
+				if (visited.get(nextId)==null) {
+					visited.put(nextId, new SearchSupport.Step(current, edge.movieTitle()));
+					stack.add(nextId);
+				}
+			}
+		}
+		
+		List<Integer> emptyActors = new ArrayList<>();
+		List<String> emptyMovies = new ArrayList<>();
+		long elapsedNanos = System.nanoTime() - startNanos;
+		
+		return new ChainResult(emptyActors, emptyMovies, expandedNodes, elapsedNanos);
+	}
+	
+
 }
