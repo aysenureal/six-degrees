@@ -1,26 +1,105 @@
 package edu.sixdegrees.collections;
 
 import java.util.Comparator;
+import java.util.NoSuchElementException;
 
-/** Binary min-heap priority queue required for ranked output; do not substitute java.util.PriorityQueue.
- * @param <E> element type ordered by the supplied comparator
- * Responsible: Fatıma. */
 public final class CustomPriorityQueue<E> {
-    /** Creates an empty heap.
- * @param comparator defines the smallest element.
- * @throws IllegalArgumentException for null comparator.
- * Responsible: Fatıma. */ public CustomPriorityQueue(Comparator<? super E> comparator){throw new UnsupportedOperationException("TODO: implement binary min-heap");}
-    /** Inserts an item and restores heap order.
- * @param value non-null item.
- * Responsible: Fatıma. */ public void add(E value){throw new UnsupportedOperationException("TODO");}
-    /** Removes the least item.
- * @return least item.
- * @throws java.util.NoSuchElementException when empty.
- * Responsible: Fatıma. */ public E remove(){throw new UnsupportedOperationException("TODO");}
-    /** Checks whether the heap has no elements without changing it.
- * @return true when no items remain; this does not modify the heap.
- * Responsible: Fatıma. */ public boolean isEmpty(){throw new UnsupportedOperationException("TODO");}
-    /** Reports the current number of stored elements.
- * @return number of items currently stored in the heap.
- * Responsible: Fatıma. */ public int size(){throw new UnsupportedOperationException("TODO");}
+    private static final int DEFAULT_CAPACITY = 16;
+
+    private final Comparator<? super E> comparator;
+    private Object[] heap;
+    private int size;
+
+
+    public CustomPriorityQueue(Comparator<? super E> comparator) {
+        if (comparator == null) {
+            throw new IllegalArgumentException("comparator must not be null");
+        }
+        this.comparator = comparator;
+        this.heap = new Object[DEFAULT_CAPACITY];
+    }
+
+
+    public void add(E value) {
+        if (value == null) {
+            throw new IllegalArgumentException("value must not be null");
+        }
+        if (size == heap.length) {
+            grow();
+        }
+        heap[size] = value;
+        siftUp(size);
+        size++;
+    }
+
+
+    @SuppressWarnings("unchecked")
+    public E remove() {
+        if (size == 0) {
+            throw new NoSuchElementException("Priority queue is empty");
+        }
+        E min = (E) heap[0];
+        size--;
+        if (size > 0) {
+            E last = (E) heap[size];
+            heap[size] = null;
+            heap[0] = last;
+            siftDown(0);
+        } else {
+            heap[0] = null;
+        }
+        return min;
+    }
+
+
+    public boolean isEmpty() {
+        return size == 0;
+    }
+
+    public int size() {
+        return size;
+    }
+
+    private void grow() {
+        int newCapacity = heap.length * 2;
+        Object[] next = new Object[newCapacity];
+        System.arraycopy(heap, 0, next, 0, size);
+        heap = next;
+    }
+
+    @SuppressWarnings("unchecked")
+    private void siftUp(int index) {
+        E target = (E) heap[index];
+        while (index > 0) {
+            int parent = (index - 1) >>> 1;
+            E parentValue = (E) heap[parent];
+            if (comparator.compare(target, parentValue) >= 0) {
+                break;
+            }
+            heap[index] = parentValue;
+            index = parent;
+        }
+        heap[index] = target;
+    }
+
+    @SuppressWarnings("unchecked")
+    private void siftDown(int index) {
+        E target = (E) heap[index];
+        int half = size >>> 1;
+        while (index < half) {
+            int child = (index << 1) + 1;
+            int right = child + 1;
+            E childValue = (E) heap[child];
+            if (right < size && comparator.compare((E) heap[right], childValue) < 0) {
+                child = right;
+                childValue = (E) heap[child];
+            }
+            if (comparator.compare(target, childValue) <= 0) {
+                break;
+            }
+            heap[index] = childValue;
+            index = child;
+        }
+        heap[index] = target;
+    }
 }
