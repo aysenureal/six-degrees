@@ -76,7 +76,7 @@ public final class TopActorsAnalyzer {
 
     private IntIntMap computeBfsDistances(ActorGraph graph, int centerActorId) {
         if (graph == null) {
-            throw new IllegalArgumentException("graph must not be null");
+            throw new IllegalArgumentException("Graph shouldn't be NULL");
         }
         if (!graph.containsActor(centerActorId)) {
             throw new IllegalArgumentException("Unknown center actor ID: " + centerActorId);
@@ -270,7 +270,7 @@ public final class TopActorsAnalyzer {
 
         MinHeap(Comparator<ActorDistance> cmp) {
             if (cmp == null) {
-                throw new IllegalArgumentException("comparator must not be null");
+                throw new IllegalArgumentException("Comparator shouldn't be NULL");
             }
             this.cmp = cmp;
         }
