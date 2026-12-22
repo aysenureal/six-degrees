@@ -15,16 +15,16 @@ public final class ExperimentRunner {
             List<ActorQueryPair> pairs,
             int repetitions) {
         if (graph == null) {
-            throw new IllegalArgumentException("graph must not be null");
+            throw new IllegalArgumentException("Graph must be NULL");
         }
         if (algorithms == null || algorithms.isEmpty()) {
-            throw new IllegalArgumentException("algorithms must not be null or empty");
+            throw new IllegalArgumentException("Algorithms shouldn't be NULL or EMPTY");
         }
         if (pairs == null || pairs.isEmpty()) {
-            throw new IllegalArgumentException("pairs must not be null or empty");
+            throw new IllegalArgumentException("Pairs shouldn't be NULL or EMPTY");
         }
         if (repetitions < 1) {
-            throw new IllegalArgumentException("repetitions must be at least 1");
+            throw new IllegalArgumentException("Repetitions must be at least 1");
         }
 
         int totalRows = algorithms.size() * pairs.size() * repetitions;
@@ -34,19 +34,19 @@ public final class ExperimentRunner {
         for (int a = 0; a < algorithms.size(); a++) {
             PathFinder algorithm = algorithms.get(a);
             if (algorithm == null) {
-                throw new IllegalArgumentException("algorithm must not be null");
+                throw new IllegalArgumentException("Algorithm shouldn't be NULL");
             }
             String algorithmName = algorithm.getClass().getSimpleName();
 
             for (int p = 0; p < pairs.size(); p++) {
                 ActorQueryPair pair = pairs.get(p);
                 if (pair == null) {
-                    throw new IllegalArgumentException("pair must not be null");
+                    throw new IllegalArgumentException("Pair shouldn't be be NULL");
                 }
                 int sourceId = pair.sourceActorId();
                 int targetId = pair.targetActorId();
 
-                // Warm-up run (excluded from recorded metrics)
+               
                 algorithm.findPath(graph, sourceId, targetId);
 
                 for (int rep = 0; rep < repetitions; rep++) {
@@ -73,7 +73,7 @@ public final class ExperimentRunner {
 
     public String summarize(List<SearchMetrics> samples) {
         if (samples == null || samples.isEmpty()) {
-            throw new IllegalArgumentException("samples must not be null or empty");
+            throw new IllegalArgumentException("Samples shouldn't be NULL or EMPTY");
         }
 
         int total = samples.size();
@@ -89,7 +89,7 @@ public final class ExperimentRunner {
         for (int i = 0; i < total; i++) {
             SearchMetrics m = samples.get(i);
             if (m == null) {
-                throw new IllegalArgumentException("sample must not be null");
+                throw new IllegalArgumentException("Sample shouldn't be NULL");
             }
             runtimesMs[i] = m.elapsedNanos() / 1_000_000.0;
             expandedNodes[i] = m.expandedNodes();
