@@ -13,7 +13,7 @@ public final class CustomPriorityQueue<E> {
 
     public CustomPriorityQueue(Comparator<? super E> comparator) {
         if (comparator == null) {
-            throw new IllegalArgumentException("comparator must not be null");
+            throw new IllegalArgumentException("Comparator shouldn't be NULL");
         }
         this.comparator = comparator;
         this.heap = new Object[DEFAULT_CAPACITY];
@@ -22,7 +22,7 @@ public final class CustomPriorityQueue<E> {
 
     public void add(E value) {
         if (value == null) {
-            throw new IllegalArgumentException("value must not be null");
+            throw new IllegalArgumentException("Value shouldn't be NULL");
         }
         if (size == heap.length) {
             grow();
@@ -36,7 +36,7 @@ public final class CustomPriorityQueue<E> {
     @SuppressWarnings("unchecked")
     public E remove() {
         if (size == 0) {
-            throw new NoSuchElementException("Priority queue is empty");
+            throw new NoSuchElementException("Priority queue is EMPTY");
         }
         E min = (E) heap[0];
         size--;
