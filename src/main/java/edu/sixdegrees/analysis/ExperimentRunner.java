@@ -2,21 +2,21 @@ package edu.sixdegrees.analysis;
 
 import edu.sixdegrees.graph.ActorGraph;
 import edu.sixdegrees.search.PathFinder;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
+import java.util.AbstractList;
 import java.util.List;
-import java.util.Objects;
-
+import java.util.RandomAccess;
 
 public final class ExperimentRunner {
     public ExperimentRunner() {}
+
     public List<SearchMetrics> run(
             ActorGraph graph,
             List<PathFinder> algorithms,
-            List<int[]> pairs,
+            List<ActorQueryPair> pairs,
             int repetitions) {
-        Objects.requireNonNull(graph, "graph must not be null");
+        if (graph == null) {
+            throw new IllegalArgumentException("graph must not be null");
+        }
         if (algorithms == null || algorithms.isEmpty()) {
             throw new IllegalArgumentException("algorithms must not be null or empty");
         }
@@ -27,45 +27,49 @@ public final class ExperimentRunner {
             throw new IllegalArgumentException("repetitions must be at least 1");
         }
 
-        List<SearchMetrics> results = new ArrayList<>(algorithms.size() * pairs.size() * repetitions);
+        int totalRows = algorithms.size() * pairs.size() * repetitions;
+        SearchMetrics[] buffer = new SearchMetrics[totalRows];
+        int outIdx = 0;
 
-        for (PathFinder algorithm : algorithms) {
-            Objects.requireNonNull(algorithm, "algorithm must not be null");
+        for (int a = 0; a < algorithms.size(); a++) {
+            PathFinder algorithm = algorithms.get(a);
+            if (algorithm == null) {
+                throw new IllegalArgumentException("algorithm must not be null");
+            }
             String algorithmName = algorithm.getClass().getSimpleName();
 
-            for (int[] pair : pairs) {
-                validatePair(pair);
-                int sourceId = pair[0];
-                int targetId = pair[1];
+            for (int p = 0; p < pairs.size(); p++) {
+                ActorQueryPair pair = pairs.get(p);
+                if (pair == null) {
+                    throw new IllegalArgumentException("pair must not be null");
+                }
+                int sourceId = pair.sourceActorId();
+                int targetId = pair.targetActorId();
 
                 // Warm-up run (excluded from recorded metrics)
                 algorithm.findPath(graph, sourceId, targetId);
 
                 for (int rep = 0; rep < repetitions; rep++) {
                     long startNs = System.nanoTime();
-                    var searchResult = algorithm.findPath(graph, sourceId, targetId);
+                    var result = algorithm.findPath(graph, sourceId, targetId);
                     long elapsedNs = System.nanoTime() - startNs;
 
-                    boolean found = searchResult != null && searchResult.found();
-                    int expandedNodes = searchResult != null ? searchResult.expandedNodes() : 0;
-                    int chainLength = found ? searchResult.chainLength() : -1;
+                    int expandedNodes = result != null ? result.expandedNodes() : 0;
+                    int chainLength = (result != null && result.found()) ? result.chainLength() : -1;
 
-                    results.add(new SearchMetrics(
+                    buffer[outIdx++] = new SearchMetrics(
                             algorithmName,
-                            sourceId,
-                            targetId,
-                            rep,
-                            found,
-                            elapsedNs,
                             expandedNodes,
-                            chainLength
-                    ));
+                            chainLength,
+                            elapsedNs
+                    );
                 }
             }
         }
 
-        return Collections.unmodifiableList(results);
+        return new FixedArrayList<>(buffer);
     }
+
 
     public String summarize(List<SearchMetrics> samples) {
         if (samples == null || samples.isEmpty()) {
@@ -78,37 +82,37 @@ public final class ExperimentRunner {
 
         double[] runtimesMs = new double[total];
         double[] expandedNodes = new double[total];
-        List<Double> successfulChainLengths = new ArrayList<>(total);
+        int[] foundChains = new int[total];
 
-        String algorithmName = samples.get(0).algorithmName();
+        String algorithmName = samples.get(0).algorithm();
 
         for (int i = 0; i < total; i++) {
             SearchMetrics m = samples.get(i);
+            if (m == null) {
+                throw new IllegalArgumentException("sample must not be null");
+            }
             runtimesMs[i] = m.elapsedNanos() / 1_000_000.0;
             expandedNodes[i] = m.expandedNodes();
 
-            if (m.found()) {
-                successes++;
-                successfulChainLengths.add((double) m.chainLength());
+            if (m.chainLength() >= 0) {
+                foundChains[successes++] = m.chainLength();
             } else {
                 failures++;
             }
         }
 
-        double meanRuntimeMs = mean(runtimesMs);
-        double medianRuntimeMs = median(runtimesMs);
-        double meanExpanded = mean(expandedNodes);
-        double medianExpanded = median(expandedNodes);
-
         String chainSummary;
-        if (successfulChainLengths.isEmpty()) {
+        if (successes == 0) {
             chainSummary = "chainLength(found): n/a (all failed)";
         } else {
-            double[] chainArr = toArray(successfulChainLengths);
+            double[] chainCopy = new double[successes];
+            for (int i = 0; i < successes; i++) {
+                chainCopy[i] = foundChains[i];
+            }
             chainSummary = String.format(
                     "chainLength(found): mean=%.2f, median=%.2f",
-                    mean(chainArr),
-                    median(chainArr)
+                    mean(chainCopy),
+                    median(chainCopy)
             );
         }
 
@@ -118,18 +122,12 @@ public final class ExperimentRunner {
                 total,
                 successes,
                 failures,
-                meanRuntimeMs,
-                medianRuntimeMs,
-                meanExpanded,
-                medianExpanded,
+                mean(runtimesMs),
+                median(runtimesMs),
+                mean(expandedNodes),
+                median(expandedNodes),
                 chainSummary
         );
-    }
-
-    private static void validatePair(int[] pair) {
-        if (pair == null || pair.length != 2) {
-            throw new IllegalArgumentException("each pair must contain exactly [sourceId, targetId]");
-        }
     }
 
     private static double mean(double[] values) {
@@ -141,8 +139,9 @@ public final class ExperimentRunner {
     }
 
     private static double median(double[] values) {
-        double[] copy = Arrays.copyOf(values, values.length);
-        Arrays.sort(copy);
+        double[] copy = new double[values.length];
+        System.arraycopy(values, 0, copy, 0, values.length);
+        insertionSort(copy);
         int mid = copy.length / 2;
         if (copy.length % 2 == 0) {
             return (copy[mid - 1] + copy[mid]) / 2.0;
@@ -150,11 +149,33 @@ public final class ExperimentRunner {
         return copy[mid];
     }
 
-    private static double[] toArray(List<Double> list) {
-        double[] arr = new double[list.size()];
-        for (int i = 0; i < list.size(); i++) {
-            arr[i] = list.get(i);
+    private static void insertionSort(double[] arr) {
+        for (int i = 1; i < arr.length; i++) {
+            double key = arr[i];
+            int j = i - 1;
+            while (j >= 0 && arr[j] > key) {
+                arr[j + 1] = arr[j];
+                j--;
+            }
+            arr[j + 1] = key;
         }
-        return arr;
+    }
+
+    private static final class FixedArrayList<E> extends AbstractList<E> implements RandomAccess {
+        private final E[] elements;
+
+        FixedArrayList(E[] elements) {
+            this.elements = elements;
+        }
+
+        @Override
+        public E get(int index) {
+            return elements[index];
+        }
+
+        @Override
+        public int size() {
+            return elements.length;
+        }
     }
 }
