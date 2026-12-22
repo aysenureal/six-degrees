@@ -16,7 +16,7 @@ public final class ExperimentRunner {
             List<PathFinder> algorithms,
             List<ActorQueryPair> pairs,
             int repetitions) {
-        Objects.requireNonNull(graph, "graph must not be null");
+        Objects.requireNonNull(graph, "Graph shouldn't be NULL");
         if (algorithms == null || algorithms.isEmpty()) {
             throw new IllegalArgumentException("Algorithms shouldn't be NULL or EMPTY");
         }
