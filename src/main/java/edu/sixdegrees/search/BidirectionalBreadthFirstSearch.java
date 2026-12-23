@@ -24,6 +24,7 @@ public final class BidirectionalBreadthFirstSearch implements PathFinder {
 		}
 	}
 	
+	//  Finds the shortest chain with two BFS searches, one from each actor. They meet in the middle
 	public ChainResult findPath(ActorGraph graph, int sourceActorId, int targetActorId) {
 		SearchSupport.validateInputs(graph, sourceActorId, targetActorId);
 		long startNanos = System.nanoTime();
@@ -67,6 +68,7 @@ public final class BidirectionalBreadthFirstSearch implements PathFinder {
 				otherVisited = forwardVisited;
 			}
 			
+			//  Finish the whole level, the first meeting actor may not give the shortest chain
 			int layerSize = activeQueue.size();
 			for (int i = 0; i < layerSize; i++) {
 				int current = activeQueue.remove();
@@ -101,6 +103,7 @@ public final class BidirectionalBreadthFirstSearch implements PathFinder {
 				}
 			}
 			
+			//  The two searches met, so we can stop
 			if (bestMeetingActor != -1) {
 				break;
 			}
