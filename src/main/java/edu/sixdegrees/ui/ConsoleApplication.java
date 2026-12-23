@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
+import java.io.PrintWriter;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -35,6 +36,7 @@ public class ConsoleApplication {
     private ActorNameIndex names;
     private BufferedReader input;
     private PrintStream output;
+    private Path resultsFile; //  Results of the experiments are saved here
     private boolean inputEnded = false; //  Becomes true if there is nothing left to read
 
     public ConsoleApplication(ActorGraph graph, List<PathFinder> algorithms, ExperimentRunner experimentRunner,
@@ -65,7 +67,10 @@ public class ConsoleApplication {
         }
         this.input = new BufferedReader(new InputStreamReader(input, charset));
     }
-
+    //  Sets the file for the results of the experiments
+    public void saveResultsTo(Path file) {
+        resultsFile = file;
+    }
     //  Shows the menu until the user exits
     public int run() {
         int topActorsOption = algorithms.size() + 1;
@@ -208,7 +213,7 @@ public class ConsoleApplication {
             return;
         }
         output.println("Running experiments, this can take a few minutes.");
-
+         String csv = "scale,actors,algorithm,source_id,target_id,chain_length,expanded,ms\n";
         for (GraphScale scale : scales) {
             output.println();
             output.println("Preparing " + scale.label() + "...");
@@ -237,9 +242,40 @@ public class ConsoleApplication {
             for (int i = 0; i < algorithms.size(); i++) {
                 output.println(experimentRunner.summarize(results.subList(i * size, (i + 1) * size)));
             }
+                csv += toCsv(scale.label(), scaleGraph.vertexCount(), usablePairs, results);
         }
+                saveResults(csv);
+    }
+        //  Creates one line for each algorithm and pair, the time is the average of the repetitions
+    private String toCsv(String scale, int actors, List<ActorQueryPair> pairs, List<SearchMetrics> results) {
+        String text = "";
+        for (int i = 0; i < results.size(); i += REPETITIONS) {
+            double total = 0;
+            for (int j = 0; j < REPETITIONS; j++) {
+                total += results.get(i + j).elapsedNanos() / 1000000.0;
+            }
+            SearchMetrics first = results.get(i);
+            ActorQueryPair pair = pairs.get(i / REPETITIONS % pairs.size());
+            text += String.format(Locale.ROOT, "%s,%d,%s,%d,%d,%d,%d,%.4f%n", scale, actors, first.algorithm(),
+                    pair.sourceActorId(), pair.targetActorId(), first.chainLength(), first.expandedNodes(),
+                    total / REPETITIONS);
+        }
+        return text;
     }
 
+    //  Writes the results to the file
+    private void saveResults(String csv) {
+        if (resultsFile == null) {
+            return;
+        }
+        try (PrintWriter writer = new PrintWriter(resultsFile.toFile(), StandardCharsets.UTF_8)) {
+            writer.print(csv);
+            output.println();
+            output.println("Results saved to " + resultsFile);
+        } catch (IOException e) {
+            output.println("Could not save the results: " + e.getMessage());
+        }
+    }
     //  Asks for a name until it finds the actor, returns null if the user cancels
     private Actor askActor(String question) {
         while (true) {
