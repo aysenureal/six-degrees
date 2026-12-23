@@ -27,6 +27,7 @@ public final class DepthFirstSearch implements PathFinder {
 		
 		CustomStack<Integer> stack = new CustomStack<>(16);
 		IntObjectTable<SearchSupport.Step> visited = new CustomHashTable<>(16);
+		IntObjectTable<Boolean> closed = new CustomHashTable<>(16);
 		int expandedNodes = 0;
 		
 		visited.put(sourceActorId, new SearchSupport.Step(-1, null));
@@ -34,6 +35,8 @@ public final class DepthFirstSearch implements PathFinder {
 		
 		while (!stack.isEmpty()) {
 			int current = stack.remove();
+			if (closed.containsKey(current)) continue;
+			closed.put(current, true);
 			expandedNodes++;
 			
 			if (current == targetActorId) {
@@ -50,7 +53,7 @@ public final class DepthFirstSearch implements PathFinder {
 				ActorPair edge = neighbors.get(i);
 				int nextId = SearchSupport.neighborId(edge, current);
 				
-				if (visited.get(nextId)==null) {
+				if (!closed.containsKey(nextId)) {
 					visited.put(nextId, new SearchSupport.Step(current, edge.movieTitle()));
 					stack.add(nextId);
 				}
