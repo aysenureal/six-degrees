@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.Locale;
 
 public class ConsoleApplication {
+    private static final int CENTER_SAMPLE = 100; //  How many actors we try to find the most central ones
+    
     private static final int REPETITIONS = 5; //  How many times we run each search in the experiments
 
     private ActorGraph graph;
@@ -182,6 +184,21 @@ public class ConsoleApplication {
         AverageDistance average = topActorsAnalyzer.averageDistance(graph, center.id());
         output.printf(Locale.ROOT, "Average distance to %,d reachable actors: %.4f (%,d unreachable)%n",
                 average.reachableActorCount(), average.meanDistance(), average.unreachableActorCount());
+        
+        output.println();
+        output.println("Number of actors at each distance from " + center.name() + ":");
+        int[] counts = topActorsAnalyzer.distanceCounts(graph, center.id());
+        for (int i = 1; i < counts.length; i++) {
+            output.printf(Locale.ROOT, "  %d: %,d actors%n", i, counts[i]);
+        }
+
+        output.println();
+        output.println("Most central actors (among the " + CENTER_SAMPLE + " actors with the most co-stars):");
+        List<TopActorsAnalyzer.CentralActor> central = topActorsAnalyzer.mostCentral(graph, CENTER_SAMPLE);
+        for (int i = 0; i < central.size(); i++) {
+            output.printf(Locale.ROOT, "  #%d %s (average distance %.4f)%n",
+                    i + 1, central.get(i).actor().name(), central.get(i).averageDistance());
+        }
     }
 
     //  Runs all algorithms with the same pairs on each graph size
