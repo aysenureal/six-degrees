@@ -48,9 +48,10 @@ public final class TsvCreditDataSource implements CreditDataSource {
 
                 try {
                     movieId = Integer.parseInt(cols[0].trim());
-                    year = cols[2].trim().isEmpty()
-                            ? 0
-                            : Integer.parseInt(cols[2].trim());
+                    if (cols[2].trim().isEmpty()) {
+                        throw new IllegalArgumentException("Year is empty at line " + lineNum);
+                    }
+                    year = Integer.parseInt(cols[2].trim());
                     actorId = Integer.parseInt(cols[3].trim());
                     billingOrder = cols[5].trim().isEmpty()
                             ? 0
