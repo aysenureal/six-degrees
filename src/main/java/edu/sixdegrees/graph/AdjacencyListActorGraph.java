@@ -93,11 +93,10 @@ public final class AdjacencyListActorGraph implements ActorGraph {
                     }
                     if (isNewEdge) {
                         edgeCount++;
+                        ActorPair pair = new ActorPair(firstActorId, secondActorId, movieId, filteredCredits.get(start).movieTitle());
+                        adjacency.get(firstActorId).add(pair);
+                        adjacency.get(secondActorId).add(pair);
                     }
-    
-                    ActorPair pair = new ActorPair(firstActorId, secondActorId, movieId, filteredCredits.get(start).movieTitle());
-                    adjacency.get(firstActorId).add(pair);
-                    adjacency.get(secondActorId).add(pair);
                 }
             }
     
