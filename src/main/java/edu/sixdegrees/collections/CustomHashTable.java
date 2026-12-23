@@ -121,18 +121,22 @@ public final class CustomHashTable<V> implements IntObjectTable<V> {
     }
 
     private void resize() {
+        if (buckets.length > Integer.MAX_VALUE / 2) {
+            throw new IllegalStateException("Hash table capacity limit reached");
+        }
+    
         Node<V>[] oldBuckets = buckets;
         buckets = (Node<V>[]) new Node[buckets.length * 2];
-
+    
         for (int i = 0; i < oldBuckets.length; i++) {
             Node<V> temp = oldBuckets[i];
-
+    
             while (temp != null) {
                 int tempKey = temp.key;
                 V tempValue = temp.value;
-
+    
                 int newIndex = hashIndex(tempKey);
-
+    
                 buckets[newIndex] = new Node<>(tempKey, tempValue, buckets[newIndex]);
                 temp = temp.next;
             }
