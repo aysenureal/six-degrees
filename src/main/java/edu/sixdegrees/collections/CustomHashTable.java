@@ -1,4 +1,3 @@
-
 package edu.sixdegrees.collections;
 
 public final class CustomHashTable<V> implements IntObjectTable<V> {
