@@ -8,8 +8,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 
 public final class AdjacencyListActorGraph implements ActorGraph {
-    private final CustomHashTable<Actor> actorIndex;
-    private final CustomHashTable<List<ActorPair>> adjacency;
+    private CustomHashTable<Actor> actorIndex;
+    private CustomHashTable<List<ActorPair>> adjacency;
     private final List<Actor> actorList;
     private long edgeCount;
 
@@ -31,7 +31,11 @@ public final class AdjacencyListActorGraph implements ActorGraph {
         if (credits == null || minimumYearExclusive < 0) {
             throw new IllegalArgumentException();
         }
-    
+        actor index = new CustomHashTable<>(16);
+        adjacency = new CustomHashTable<>(16);
+        actorList.clear();
+        edgeCount = 0;
+        
         List<Credit> sortedCredits = new ArrayList<>(credits);
         List<Credit> filteredCredits = new ArrayList<>();
     
