@@ -3,7 +3,6 @@ package edu.sixdegrees.analysis;
 import edu.sixdegrees.graph.ActorGraph;
 import edu.sixdegrees.model.Actor;
 import edu.sixdegrees.model.ActorPair;
-import edu.sixdegrees.search.SearchSupport;
 import java.util.AbstractList;
 import java.util.Comparator;
 import java.util.List;
@@ -95,7 +94,7 @@ public final class TopActorsAnalyzer {
             int current = queue.dequeue();
             int nextDist = dist.getOrDefault(current, 0) + 1;
             for (ActorPair edge : graph.neighbors(current)) {
-                int neighborId = SearchSupport.neighborId(edge, current);
+                int neighborId = edge.otherActorId(current);
                 if (!dist.containsKey(neighborId)) {
                     dist.put(neighborId, nextDist);
                     queue.enqueue(neighborId);
