@@ -15,7 +15,7 @@ public final class ExperimentRunner {
             List<ActorQueryPair> pairs,
             int repetitions) {
         if (graph == null) {
-            throw new IllegalArgumentException("Graph must be NULL");
+            throw new IllegalArgumentException("Graph mustnt be NULL");
         }
         if (algorithms == null || algorithms.isEmpty()) {
             throw new IllegalArgumentException("Algorithms shouldn't be NULL or EMPTY");
