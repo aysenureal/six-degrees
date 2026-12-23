@@ -3,6 +3,7 @@ package edu.sixdegrees.graph;
 import edu.sixdegrees.model.*;
 import edu.sixdegrees.collections.CustomHashTable;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import edu.sixdegrees.collections.CustomArrayList;
 import java.util.Comparator;
@@ -107,6 +108,12 @@ public final class AdjacencyListActorGraph implements ActorGraph {
             start = end;
         }
         actorList.sort(Comparator.comparingInt(Actor::id));
+         for (Actor actor : actorList) {
+            int actorId = actor.id();
+            adjacency.get(actorId).sort(Comparator
+                    .comparingInt((ActorPair pair) -> pair.otherActorId(actorId))
+                    .thenComparingInt(ActorPair::movieId));
+        }
     }
 
     public Actor actor(int actorId) {
@@ -118,15 +125,7 @@ public final class AdjacencyListActorGraph implements ActorGraph {
         if (pairs == null) {
         return List.of();
         }
-        List<ActorPair> result = new CustomArrayList<>(pairs);
-        result.sort(Comparator
-                .comparingInt((ActorPair pair) ->
-                    pair.firstActorId() == actorId
-                        ? pair.secondActorId()
-                        : pair.firstActorId())
-                .thenComparingInt(ActorPair::movieId));
-        
-        return List.copyOf(result);
+         return Collections.unmodifiableList(pairs);
     }
 
     public List<Actor> actors() {
