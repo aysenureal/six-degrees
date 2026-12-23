@@ -4,7 +4,7 @@ import edu.sixdegrees.model.*;
 import edu.sixdegrees.collections.CustomHashTable;
 import java.util.Collection;
 import java.util.List;
-import java.util.ArrayList;
+import edu.sixdegrees.collections.CustomArrayList;
 import java.util.Comparator;
 
 public final class AdjacencyListActorGraph implements ActorGraph {
@@ -16,7 +16,7 @@ public final class AdjacencyListActorGraph implements ActorGraph {
     public AdjacencyListActorGraph() {
         actorIndex = new CustomHashTable<>(16);
         adjacency = new CustomHashTable<>(16);
-        actorList = new ArrayList<>();
+        actorList = new CustomArrayList<>();
         edgeCount = 0;
     }
 
@@ -36,8 +36,8 @@ public final class AdjacencyListActorGraph implements ActorGraph {
         actorList.clear();
         edgeCount = 0;
         
-        List<Credit> sortedCredits = new ArrayList<>(credits);
-        List<Credit> filteredCredits = new ArrayList<>();
+        List<Credit> sortedCredits = new CustomArrayList<>(credits);
+        List<Credit> filteredCredits = new CustomArrayList<>();
     
         for (int i = 0; i < sortedCredits.size(); i++) {
             Credit credit = sortedCredits.get(i);
@@ -58,7 +58,7 @@ public final class AdjacencyListActorGraph implements ActorGraph {
                 Actor actor = new Actor(actorId, credit.actorName());
                 actorIndex.put(actorId, actor);
                 actorList.add(actor);
-                adjacency.put(actorId, new ArrayList<>());
+                adjacency.put(actorId, new CustomArrayList<>());
             }
         }
     
@@ -71,7 +71,7 @@ public final class AdjacencyListActorGraph implements ActorGraph {
                 end++;
             }
     
-            List<Integer> movieActorIds = new ArrayList<>();
+            List<Integer> movieActorIds = new CustomArrayList<>();
     
             for (int i = start; i < end; i++) {
                 Credit credit = filteredCredits.get(i);
@@ -118,7 +118,7 @@ public final class AdjacencyListActorGraph implements ActorGraph {
         if (pairs == null) {
         return List.of();
         }
-        List<ActorPair> result = new ArrayList<>(pairs);
+        List<ActorPair> result = new CustomArrayList<>(pairs);
         result.sort(Comparator
                 .comparingInt((ActorPair pair) ->
                     pair.firstActorId() == actorId

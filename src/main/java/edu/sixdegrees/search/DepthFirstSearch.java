@@ -6,7 +6,7 @@ import edu.sixdegrees.collections.IntObjectTable;
 import edu.sixdegrees.graph.ActorGraph;
 import edu.sixdegrees.model.ActorPair;
 import edu.sixdegrees.model.ChainResult;
-import java.util.ArrayList;
+import edu.sixdegrees.collections.CustomArrayList;
 import java.util.List;
 
 public final class DepthFirstSearch implements PathFinder {
@@ -17,9 +17,9 @@ public final class DepthFirstSearch implements PathFinder {
 		long startNanos = System.nanoTime();
 		
 		if (sourceActorId == targetActorId) {
-			List<Integer> singleActor = new ArrayList<>();
+			List<Integer> singleActor = new CustomArrayList<>();
 			singleActor.add(sourceActorId);
-			List<String> emptyMovies = new ArrayList<>();
+			List<String> emptyMovies = new CustomArrayList<>();
 			long elapsedNanos = System.nanoTime() - startNanos;
 			
 			return new ChainResult(singleActor, emptyMovies, 0, elapsedNanos);
@@ -37,8 +37,8 @@ public final class DepthFirstSearch implements PathFinder {
 			expandedNodes++;
 			
 			if (current == targetActorId) {
-				List<Integer> actors = new ArrayList<>();
-				List<String> movies = new ArrayList<>();
+				List<Integer> actors = new CustomArrayList<>();
+				List<String> movies = new CustomArrayList<>();
 				SearchSupport.reconstructPath(visited, targetActorId, actors, movies);
 				long elapsedNanos = System.nanoTime() - startNanos;
 				
@@ -57,8 +57,8 @@ public final class DepthFirstSearch implements PathFinder {
 			}
 		}
 		
-		List<Integer> emptyActors = new ArrayList<>();
-		List<String> emptyMovies = new ArrayList<>();
+		List<Integer> emptyActors = new CustomArrayList<>();
+		List<String> emptyMovies = new CustomArrayList<>();
 		long elapsedNanos = System.nanoTime() - startNanos;
 		
 		return new ChainResult(emptyActors, emptyMovies, expandedNodes, elapsedNanos);
