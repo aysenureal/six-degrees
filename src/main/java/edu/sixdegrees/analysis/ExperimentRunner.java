@@ -4,6 +4,7 @@ import edu.sixdegrees.graph.ActorGraph;
 import edu.sixdegrees.search.PathFinder;
 import java.util.AbstractList;
 import java.util.List;
+import java.util.Locale;
 import java.util.RandomAccess;
 
 public final class ExperimentRunner {
@@ -41,7 +42,7 @@ public final class ExperimentRunner {
             for (int p = 0; p < pairs.size(); p++) {
                 ActorQueryPair pair = pairs.get(p);
                 if (pair == null) {
-                    throw new IllegalArgumentException("Pair shouldn't be be NULL");
+                    throw new IllegalArgumentException("Pair shouldn't  be NULL");
                 }
                 int sourceId = pair.sourceActorId();
                 int targetId = pair.targetActorId();
@@ -109,14 +110,14 @@ public final class ExperimentRunner {
             for (int i = 0; i < successes; i++) {
                 chainCopy[i] = foundChains[i];
             }
-            chainSummary = String.format(
+                chainSummary = String.format(Locale.ROOT,
                     "chainLength(found): mean=%.2f, median=%.2f",
                     mean(chainCopy),
                     median(chainCopy)
             );
         }
 
-        return String.format(
+            return String.format(Locale.ROOT,
                 "%s | n=%d (ok=%d, fail=%d) | runtimeMs: mean=%.3f, median=%.3f | expanded: mean=%.1f, median=%.1f | %s",
                 algorithmName,
                 total,
