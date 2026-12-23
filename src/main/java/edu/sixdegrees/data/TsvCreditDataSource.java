@@ -1,3 +1,4 @@
+
 package edu.sixdegrees.data;
 
 import edu.sixdegrees.model.Credit;
@@ -40,19 +41,40 @@ public final class TsvCreditDataSource implements CreditDataSource {
                     throw new IllegalArgumentException("Malformed row at line " + lineNum);
                 }
 
-                int movieId = Integer.parseInt(cols[0].trim());
+                int movieId;
+                int year;
+                int actorId;
+                int billingOrder;
+
+                try {
+                    movieId = Integer.parseInt(cols[0].trim());
+                    year = cols[2].trim().isEmpty()
+                            ? 0
+                            : Integer.parseInt(cols[2].trim());
+                    actorId = Integer.parseInt(cols[3].trim());
+                    billingOrder = cols[5].trim().isEmpty()
+                            ? 0
+                            : Integer.parseInt(cols[5].trim());
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException(
+                            "Invalid numeric value at line " + lineNum, e);
+                }
+
                 String movieTitle = cols[1].trim();
-                Integer year = cols[2].trim().isEmpty() ? null : Integer.parseInt(cols[2].trim());
-                int actorId = Integer.parseInt(cols[3].trim());
                 String actorName = cols[4].trim();
-                int billingOrder = cols[5].trim().isEmpty() ? 0 : Integer.parseInt(cols[5].trim());
+
+                if (movieTitle.isEmpty() || actorName.isEmpty()) {
+                    throw new IllegalArgumentException(
+                            "Movie title or actor name is empty at line " + lineNum);
+                }
 
                 if (count == buffer.length) {
                     Credit[] grown = new Credit[buffer.length * 2];
                     System.arraycopy(buffer, 0, grown, 0, count);
                     buffer = grown;
                 }
-                buffer[count++] = new Credit(movieId, movieTitle, year, actorId, actorName, billingOrder);
+                buffer[count++] = new Credit(
+                        movieId, movieTitle, year, actorId, actorName, billingOrder);
             }
         }
 
@@ -63,8 +85,22 @@ public final class TsvCreditDataSource implements CreditDataSource {
 
     private static final class ImmutableArrayList<E> extends AbstractList<E> implements RandomAccess {
         private final E[] data;
-        ImmutableArrayList(E[] data) { this.data = data; }
-        @Override public E get(int index) { return data[index]; }
-        @Override public int size() { return data.length; }
+
+        ImmutableArrayList(E[] data) {
+            this.data = data;
+        }
+
+        @Override
+        public E get(int index) {
+            if (index < 0 || index >= data.length) {
+                throw new IndexOutOfBoundsException("Index: " + index);
+            }
+            return data[index];
+        }
+
+        @Override
+        public int size() {
+            return data.length;
+        }
     }
 }
