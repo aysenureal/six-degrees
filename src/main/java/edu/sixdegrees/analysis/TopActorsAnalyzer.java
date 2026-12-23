@@ -1,5 +1,6 @@
 package edu.sixdegrees.analysis;
 
+import edu.sixdegrees.collections.CustomPriorityQueue;
 import edu.sixdegrees.graph.ActorGraph;
 import edu.sixdegrees.model.Actor;
 import edu.sixdegrees.model.ActorPair;
@@ -74,7 +75,38 @@ public final class TopActorsAnalyzer {
         double mean = reachableNonCenter == 0 ? 0.0 : (double) distanceSum[0] / reachableNonCenter;
         return new AverageDistance(mean, reachableNonCenter, unreachableNonCenter);
     }
+       
+    public int[] distanceCounts(ActorGraph graph, int centerActorId) {
+        IntIntMap distances = computeBfsDistances(graph, centerActorId);
+        int[] max = new int[1];
+        distances.forEach((actorId, dist) -> max[0] = Math.max(max[0], dist));
 
+        int[] counts = new int[max[0] + 1];
+        distances.forEach((actorId, dist) -> counts[dist]++);
+        return counts;
+    }
+
+    
+    public List<CentralActor> mostCentral(ActorGraph graph, int sampleSize) {
+        CustomPriorityQueue<Actor> mostCoStars = new CustomPriorityQueue<>((a, b) ->
+                Integer.compare(graph.neighbors(b.id()).size(), graph.neighbors(a.id()).size()));
+        for (Actor actor : graph.actors()) {
+            mostCoStars.add(actor);
+        }
+
+        CustomPriorityQueue<CentralActor> ranking = new CustomPriorityQueue<>((a, b) ->
+                Double.compare(a.averageDistance(), b.averageDistance()));
+        for (int i = 0; i < sampleSize && !mostCoStars.isEmpty(); i++) {
+            Actor actor = mostCoStars.remove();
+            ranking.add(new CentralActor(actor, averageDistance(graph, actor.id()).meanDistance()));
+        }
+
+        CentralActor[] top = new CentralActor[Math.min(TOP_LIMIT, ranking.size())];
+        for (int i = 0; i < top.length; i++) {
+            top[i] = ranking.remove();
+        }
+        return new FixedArrayList<>(top);
+    }
     private IntIntMap computeBfsDistances(ActorGraph graph, int centerActorId) {
         if (graph == null) {
             throw new IllegalArgumentException("Graph shouldn't be NULL");
@@ -354,7 +386,7 @@ public final class TopActorsAnalyzer {
         }
     }
 
-
+    public record CentralActor(Actor actor, double averageDistance) {}
     public record ActorDistance(Actor actor, int distance) {
 
         public ActorDistance {
