@@ -116,10 +116,12 @@ public final class AdjacencyListActorGraph implements ActorGraph {
         return List.of();
         }
         List<ActorPair> result = new ArrayList<>(pairs);
-        result.sort(Comparator.comparingInt(pair ->
-            pair.firstActorId() == actorId
-                    ? pair.secondActorId()
-                    : pair.firstActorId()));
+        result.sort(Comparator
+                .comparingInt((ActorPair pair) ->
+                    pair.firstActorId() == actorId
+                        ? pair.secondActorId()
+                        : pair.firstActorId())
+                .thenComparingInt(ActorPair::movieId));
         
         return List.copyOf(result);
     }
