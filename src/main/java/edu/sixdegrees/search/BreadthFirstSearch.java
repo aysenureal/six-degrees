@@ -11,6 +11,7 @@ import java.util.List;
 
 public final class BreadthFirstSearch implements PathFinder {
 
+	//  Finds the shortest chain with BFS. O(V + E)
 	@Override
 	public ChainResult findPath(ActorGraph graph, int sourceActorId, int targetActorId) {
 		SearchSupport.validateInputs(graph, sourceActorId, targetActorId);
@@ -47,6 +48,7 @@ public final class BreadthFirstSearch implements PathFinder {
 				
 				visited.put(nextId, new SearchSupport.Step(current, edge.movieTitle()));
 				
+				//  BFS goes level by level, so the first chain we find is the shortest
 				if (nextId == targetActorId) {
 					List<Integer> actors = new CustomArrayList<>();
 					List<String> movies = new CustomArrayList<>();
