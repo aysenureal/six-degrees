@@ -55,7 +55,7 @@ public final class ExperimentRunner {
                     long elapsedNs = System.nanoTime() - startNs;
 
                     int expandedNodes = result != null ? result.expandedNodes() : 0;
-                    int chainLength = (result != null && result.found()) ? result.chainLength() : -1;
+                    int chainLength = (result != null && result.found()) ? result.linkCount() : -1;
 
                     buffer[outIdx++] = new SearchMetrics(
                             algorithmName,
