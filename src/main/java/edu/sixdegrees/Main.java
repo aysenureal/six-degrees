@@ -59,6 +59,7 @@ public class Main {
 
             ConsoleApplication app = new ConsoleApplication(graph, algorithms, new ExperimentRunner(),
                     new TopActorsAnalyzer(), scales, pairs, System.in, System.out);
+            app.saveResultsTo(Path.of("results.csv"));
             System.exit(app.run());
             } 
             
