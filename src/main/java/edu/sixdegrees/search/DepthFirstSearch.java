@@ -11,6 +11,7 @@ import java.util.List;
 
 public final class DepthFirstSearch implements PathFinder {
 
+	//  Finds a chain with DFS, but it may not be the shortest one. O(V + E)
 	@Override
 	public ChainResult findPath(ActorGraph graph, int sourceActorId, int targetActorId) {
 		SearchSupport.validateInputs(graph, sourceActorId, targetActorId);
@@ -35,6 +36,7 @@ public final class DepthFirstSearch implements PathFinder {
 		
 		while (!stack.isEmpty()) {
 			int current = stack.remove();
+			//  An actor can be added more than once, skip it if we already visited it
 			if (closed.containsKey(current)) continue;
 			closed.put(current, true);
 			expandedNodes++;
