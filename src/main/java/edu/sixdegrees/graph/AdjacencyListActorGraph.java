@@ -121,7 +121,7 @@ public final class AdjacencyListActorGraph implements ActorGraph {
                     ? pair.secondActorId()
                     : pair.firstActorId()));
         
-        return List.copyOf(results);
+        return List.copyOf(result);
     }
 
     public List<Actor> actors() {
