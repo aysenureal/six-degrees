@@ -31,7 +31,7 @@ public final class AdjacencyListActorGraph implements ActorGraph {
         if (credits == null || minimumYearExclusive < 0) {
             throw new IllegalArgumentException();
         }
-        actor index = new CustomHashTable<>(16);
+        actorIndex = new CustomHashTable<>(16);
         adjacency = new CustomHashTable<>(16);
         actorList.clear();
         edgeCount = 0;
