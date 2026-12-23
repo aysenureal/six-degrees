@@ -26,7 +26,7 @@ public final class TsvCreditDataSource implements CreditDataSource {
         try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
             String header = reader.readLine();
             if (header == null || !header.trim().equals(EXPECTED_HEADER)) {
-                throw new IllegalArgumentException("Invalid or missing TSV header");
+                throw new IllegalArgumentException("Invalid or missing TSV header at line 1");
             }
 
             String line;
@@ -74,8 +74,16 @@ public final class TsvCreditDataSource implements CreditDataSource {
                     System.arraycopy(buffer, 0, grown, 0, count);
                     buffer = grown;
                 }
-                buffer[count++] = new Credit(
+             try {
+                Credit credit = new Credit(
                         movieId, movieTitle, year, actorId, actorName, billingOrder);
+                buffer[count++] = credit;
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException(
+                        "Invalid credit at line " + lineNum + ": " + e.getMessage(),
+                        e);
+            }          
+            
             }
         }
 
